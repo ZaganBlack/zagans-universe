@@ -9,6 +9,7 @@ import { MusicRoom } from '../rooms/MusicRoom';
 import { ContactRoom } from '../rooms/ContactRoom';
 import { CreditsRoom } from '../rooms/CreditsRoom';
 import { ResumeRoom } from '../rooms/ResumeRoom';
+import { NotFoundRoom } from '../rooms/NotFoundRoom';
 
 /** Browser navigation only: room creation and fades remain in the existing managers. */
 export class RouteManager {
@@ -29,6 +30,7 @@ export class RouteManager {
             contactPage: () => new ContactRoom(game),
             creditsPage: () => new CreditsRoom(game),
             resumePage: () => new ResumeRoom(game),
+            notFoundPage: () => new NotFoundRoom(game),
         };
     }
 
@@ -37,7 +39,7 @@ export class RouteManager {
     private get base(): string { return import.meta.env.BASE_URL.replace(/\/$/, ''); }
     private readPath(): string {
         const path = location.pathname.slice(this.base.length).replace(/\/+$/, '') || '/';
-        return Object.hasOwn(routes, path) ? path : '/';
+        return Object.hasOwn(routes, path) ? path : '/404';
     }
     private pathFor(name: string): string {
         return Object.entries(routes).find(([, room]) => room === name)?.[0] ?? '/';
