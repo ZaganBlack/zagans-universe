@@ -6,5 +6,6 @@
   "/music": "musicPage",
   "/contact": "contactPage",
   "/credits": "creditsPage",
-  "/resume": "resumePage"
+  "/resume": "resumePage",
+  "/404": "notFoundPage"
 }
