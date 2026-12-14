@@ -2,7 +2,7 @@
 
 ## Infrastructure
 
-The website is hosted on Cloudflare Pages at https://zaganblack.com, with source in the private GitHub repository `zagans-universe`. GitHub Pages is no longer the production host. Sanity Studio is deployed separately from the `zagan-cms` project.
+The website is hosted on Cloudflare Pages at https://zaganblack.com, with source in the private GitHub repository `zagans-universe`. Sanity Studio is deployed separately from the `zagan-cms` project.
 
 ## Local development
 
@@ -22,7 +22,7 @@ VITE-prefixed values are exposed in the browser bundle. Never put a Sanity write
 
 Expected build configuration (verify in dashboard): production branch `main`, build command `npm run build`, output directory `dist`, repository root as build root. Configure the same five environment variables for production and previews as needed.
 
-`npm run build` runs TypeScript, Vite and `scripts/generate-routes.mjs`. The route script generates static entry pages and a `404.html` fallback; it still emits a legacy `.nojekyll` file from GitHub Pages. No change to the build script is required for this documentation update. Use `npm run preview` to test the output.
+`npm run build` runs TypeScript, Vite and `scripts/generate-routes.mjs`. The route script generates static entry pages and a `404.html` fallback for direct room navigation and unknown URLs. Use `npm run preview` to test the output.
 
 Review `git status`, build and test locally, commit and push to `main`. Verify the Cloudflare deployment and custom domain. Test direct room URLs, navigation, contact delivery, Sanity playback and artwork, shaders and fallback behavior. If necessary, restore a known-good deployment through Cloudflare and reconcile the source branch.
 

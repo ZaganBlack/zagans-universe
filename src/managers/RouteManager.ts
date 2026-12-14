@@ -32,7 +32,7 @@ export class RouteManager {
         };
     }
 
-    // GitHub Pages serves directory entry points with a trailing slash.
+    // Static directory entry points may include a trailing slash.
     // Accept both forms and support Vite's configured deployment base.
     private get base(): string { return import.meta.env.BASE_URL.replace(/\/$/, ''); }
     private readPath(): string {

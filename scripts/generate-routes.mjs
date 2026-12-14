@@ -1,4 +1,4 @@
-// Generate real static entry pages for GitHub Pages from the shared route catalog.
+// Generate static room entry pages from the shared route catalog.
 // All entries load the same Vite bundle; no redirect or server rewrite is needed.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const routes = JSON.parse(await readFile(new URL('../src/config/RouteConfig.json', import.meta.url), 'utf8'));
@@ -16,5 +16,4 @@ const notFoundHtml = html
     .replace(/<meta name="robots" content="[^"]*"\s*\/?>/i, '<meta name="robots" content="noindex, follow" />')
     .replace(/<link rel="canonical"[^>]*>/i, '');
 await writeFile(new URL('404.html', dist), notFoundHtml);
-await writeFile(new URL('.nojekyll', dist), '');
 console.log('Generated static room entry pages:', Object.keys(routes).join(', '));
