@@ -1,8 +1,10 @@
 # Zagan's Universe
 
-**An interactive portfolio by Zagan Black — Composer & Audio Programmer.**
+**Internal development reference — Zagan Black / Reckless Entertainment.**
 
-[Explore Zagan's Universe](https://zaganblack.com)
+Private source repository. Production website remains public.
+
+Production: https://zaganblack.com
 
 ## About
 
@@ -30,7 +32,9 @@ Originally developed in GameMaker, the experience was rebuilt for the web using 
 | HTML and CSS | Responsive interfaces |
 | EmailJS | Contact form delivery |
 | Vite | Development and production builds |
-| GitHub Pages | Static hosting |
+| GitHub | Private source control |
+| Cloudflare Pages | Production hosting and automated builds |
+| Sanity | Published music metadata, artwork and audio |
 
 ## Source organization
 
@@ -52,12 +56,13 @@ npm run build
 npm run preview
 ```
 
-The build checks TypeScript, bundles the application and generates static route entry pages. Contact delivery requires local configuration; see the deployment reference.
+The build checks TypeScript, bundles the application and generates static route entry pages. Contact delivery and remote music require local configuration; see the deployment reference.
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Room architecture](docs/ROOMS.md)
+- [Project catalog](docs/PROJECTS.md)
 - [Collision geometry](docs/COLLISION.md)
 - [Assets and music catalog](docs/ASSETS.md)
 - [Controls and interfaces](docs/CONTROLS.md)
@@ -69,13 +74,10 @@ Zagan's Universe is a collaborative creative and technical project. Contributor 
 
 © 2026 Reckless Entertainment. All rights reserved.
 
-The repository is publicly accessible for reference. Public access does not grant a license to reuse proprietary code, music, artwork or other creative materials. Third-party materials remain subject to their respective licenses and permissions.
+Repository access is restricted to authorized collaborators. Do not redistribute proprietary code, music, artwork, internal documentation or credentials without authorization. Third-party materials remain subject to their respective licenses and permissions.
 
 See [copyright](public/COPYRIGHT.txt) and [third-party notices](public/THIRD_PARTY_NOTICES.txt).
 
-## Contact
+## Maintenance
 
-Zagan Black — Composer & Audio Programmer
-
-- Website: https://zaganblack.com
-- Email: music@zaganblack.com
+Manage music through the deployed Sanity Studio. Website code changes are committed to the private GitHub repository and deployed through Cloudflare Pages. Keep the separate `zagan-cms` project and its schemas under source control.

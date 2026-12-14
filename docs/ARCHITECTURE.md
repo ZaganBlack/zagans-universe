@@ -11,13 +11,13 @@
 | interfaces | Audio, contact, navigation, panels and shared UI |
 | managers | Application-level services and orchestration |
 | rooms | Concrete room implementations |
-| services | Contact email integration |
+| services | Contact email integration and Sanity music retrieval |
 | shaders | WebGL visual effects |
 | styles | Global, room and interface CSS |
 | systems | Collision, depth, exits, interactions and particles |
 | utils | Shared math helpers |
 
-`main.ts` starts the application. `Game.initialize()` initializes display, transitions, shaders and performance monitoring, waits for the startup audio-unlock interaction, loads the interface font, installs touch controls and global UI, then initializes routing and the update loop.
+`main.ts` starts the application by awaiting `initializeMusicLibrary()` before constructing `Game`. `Game.initialize()` initializes display, transitions, shaders and performance monitoring, waits for the startup audio-unlock interaction, loads the interface font, installs touch controls and global UI, then initializes routing and the update loop.
 
 ## Manager boundaries
 
@@ -42,3 +42,9 @@ Room-to-room imports form cycles; room instances are created at runtime rather t
 ## Audio architecture
 
 AudioManager combines HTML audio elements with Web Audio gain nodes for music playback, sound effects, volume control and transitions. RadioManager manages library playback and queue state. Audio initialization follows a user interaction to accommodate browser autoplay restrictions.
+
+## Music content pipeline
+
+`SanityClient.ts` configures a public, published-only CDN client. `MusicLibrary.ts` fetches albums and tracks in one GROQ query, resolves album references and validates IDs, asset URLs/presence and category membership (asset values are checked for presence, not URL validity). A five-second request timeout or invalid/empty response retains the bundled catalog. `initializeMusicLibrary()` replaces the exported track list and updates the album map before game construction. RadioManager and MusicRoom retain their existing data contract.
+
+Remote audio and artwork must use anonymous CORS before assigning the source. Drawing an image loaded without CORS onto the unified shader canvas can cause WebGL `texSubImage2D` to fail with a tainted-canvas SecurityError. Do not disable the shader to work around this. The fallback is for catalog retrieval failures, not individual asset playback failures.

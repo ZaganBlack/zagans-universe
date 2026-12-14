@@ -1,6 +1,6 @@
 # Room architecture
 
-The experience uses two room types: explorable environments with character movement and fixed-screen interfaces. Public-facing environments include the home, about, projects, music and contact rooms. Other interfaces support navigation and presentation. Discovery-oriented content is intentionally not cataloged here.
+The experience uses two room types: explorable environments with character movement and fixed-screen interfaces. This internal inventory includes all current room implementations, including discovery-oriented content.
 
 ## Room types
 
@@ -13,3 +13,20 @@ The experience uses two room types: explorable environments with character movem
 ## Routing
 
 The route catalog in `src/config/RouteConfig.json` is shared by runtime routing and static entry generation. RouteManager updates browser history after successful room activation and handles back/forward navigation. RoomManager owns room lifecycle and TransitionManager handles visual transitions. Browser history restores rooms rather than exact player or playback state.
+
+## Current room inventory
+
+| Route | Room ID | Implementation |
+|---|---|---|
+| `/` | `startUp` | `StartupRoom` |
+| `/home` | `homePage` | `HomeRoom` |
+| `/about` | `aboutPage` | `AboutRoom` |
+| `/projects` | `projectPage` | `ProjectsRoom` |
+| `/music` | `musicPage` | `MusicRoom` |
+| `/contact` | `contactPage` | `ContactRoom` |
+| `/credits` | `creditsPage` | `CreditsRoom` |
+| `/resume` | `resumePage` | `ResumeRoom` |
+| Not in route catalog | — | `HowToPlayRoom` |
+| Not in route catalog | — | `BadEndingRoom` |
+
+The last two implementations exist in source but have no dedicated entry in the current static route catalog. Do not assume every room needs a public URL.

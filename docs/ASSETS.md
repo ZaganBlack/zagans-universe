@@ -4,11 +4,22 @@ Static assets are served from `public`. AssetManager loads textures relative to 
 
 ## Music library
 
-`src/data/MusicData.ts` defines stable track IDs, titles, album IDs, audio filenames and category arrays. `AlbumData.ts` supplies album titles and artwork. `MusicCategories.ts` defines valid category IDs and display names. The exported MusicData enriches each track with album title and artwork. Array order preserves the default radio playlist.
+Sanity is the primary catalog. The separate `zagan-cms` project manages two document types: Album and Track. The migrated baseline is eight albums and 21 tracks; these counts are not limits.
 
-To add a track, add its audio file to the existing music asset location, register album metadata if necessary, and add a unique track ID with valid album and category references. Keep existing IDs stable. Categories can overlap; use the established taxonomy rather than adding new categories casually. Test All Tracks, Categories and Albums, selection, shuffle, queue progression and artwork.
+| Document | Fields |
+|---|---|
+| Album | `title`, `id.current`, `artwork`, `order` |
+| Track | `title`, `id.current`, `album` reference, `file`, `categories`, `order` |
 
-The music catalog contains 21 tracks across 10 populated categories.
+Create and publish an album before publishing its tracks. Upload artwork once per album; upload audio and assign categories on each track. Keep IDs stable and use numeric order for album browsing and the radio playlist. Publish changes and reload the website; no website build is needed, subject to CDN caching. Empty albums may be hidden by the UI.
+
+`MusicCategories.ts` defines the supported taxonomy: `main-themes`, `exploration`, `battle`, `boss`, `ambient`, `tension`, `emotional`, `menus-ui`, `cinematic`, `arcade`. Categories may overlap. Coordinate any taxonomy changes with the CMS schema and website validation.
+
+### Bundled fallback
+
+`src/data/MusicData.ts` and `AlbumData.ts` retain the original local catalog and asset paths. Do not delete these assets while fallback is enabled. New CMS content does not automatically update the fallback. Maintain local IDs and references when intentionally refreshing the fallback snapshot.
+
+Test All Tracks, Categories, Albums, queue progression, shuffle, artwork, audio and the unified shader. Verify remote artwork and audio use anonymous CORS.
 
 ## Asset maintenance
 
