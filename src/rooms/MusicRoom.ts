@@ -207,7 +207,11 @@ export class MusicRoom extends ExplorableRoom {
     private format(n: number) { n = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; }
     private refresh() {        
 const track = this.radio.current; if (!track) return;
-        if (this.displayed !== track.id) { this.displayed = track.id; this.art.src = `${import.meta.env.BASE_URL}assets/${track.artwork}`; this.title.textContent = track.title; this.album.textContent = track.album; this.categories.textContent = track.categories.map(c => MusicCategories[c]).join(' · '); this.markPlaying(); }
+        if (this.displayed !== track.id) { this.displayed = track.id; this.art.crossOrigin = 'anonymous';
+            
+            this.art.src = /^https?:\/\//i.test(track.artwork)
+                ? track.artwork
+                : `${import.meta.env.BASE_URL}assets/${track.artwork}`; this.title.textContent = track.title; this.album.textContent = track.album; this.categories.textContent = track.categories.map(c => MusicCategories[c]).join(' · '); this.markPlaying(); }
         const duration = this.radio.duration; const position = this.radio.position; this.seek.max = String(duration || 0); if (!this.seeking) this.seek.value = String(position || 0); this.seek.disabled = !duration || this.radio.isLoading;
         this.refreshSeekVisual();
         this.time.textContent = `${this.format(position)} / ${this.format(duration)}`;

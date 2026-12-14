@@ -140,9 +140,14 @@ export class AudioManager {
         const element = new Audio();
         element.preload = 'auto';
         element.loop = loop;
-        element.src =
-            `${import.meta.env.BASE_URL}` +
-            `${AudioConfig.paths.music}${path}`;
+        if (/^https?:\/\//i.test(path)) {
+            element.crossOrigin = 'anonymous';
+            element.src = path;
+        } else {
+            element.src =
+                `${import.meta.env.BASE_URL}` +
+                `${AudioConfig.paths.music}${path}`;
+        }
         const source =
             context.createMediaElementSource(
                 element

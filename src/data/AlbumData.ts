@@ -1,5 +1,5 @@
 // Album order controls browsing order. Empty albums can be hidden by the UI.
-export const AlbumData = {
+export const AlbumData: Record<string, { title: string; artwork: string }> = {
     "eclipse": {
         "title": "2023 Annular Eclipse",
         "artwork": "sprites/music/alb_eclipse.png"
@@ -33,4 +33,4 @@ export const AlbumData = {
         "artwork": "sprites/music/alb_silence.png"
     }
 } as const;
-export type AlbumId = keyof typeof AlbumData;
+export type AlbumId = string;

@@ -1,4 +1,5 @@
 import { AlbumData } from './AlbumData';
+import { fetchMusicLibrary } from '../services/MusicLibrary';
 import type { AlbumId } from './AlbumData';
 import type { MusicCategoryId } from './MusicCategories';
 
@@ -168,8 +169,27 @@ const tracks: readonly TrackMetadata[] = [
 ];
 
 // Preserve the existing RadioManager and MusicRoom contract.
-export const MusicData: readonly RadioTrack[] = tracks.map(track => ({
+export let MusicData: readonly RadioTrack[] = tracks.map(track => ({
     ...track,
     album: AlbumData[track.albumId].title,
     artwork: AlbumData[track.albumId].artwork,
 }));
+
+
+export async function initializeMusicLibrary(): Promise<void> {
+    const library = await fetchMusicLibrary();
+    if (!library) return;
+
+    for (const id of Object.keys(AlbumData)) {
+        delete AlbumData[id];
+    }
+
+    for (const album of library.albums) {
+        AlbumData[album.id] = {
+            title: album.title,
+            artwork: album.artwork,
+        };
+    }
+
+    MusicData = library.tracks;
+}
