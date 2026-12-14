@@ -1,0 +1,990 @@
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    overscroll-behavior: none;
+}
+
+#app {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    image-rendering: pixelated;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.touch-controls {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+.touch-controls button {
+    pointer-events: auto;
+    touch-action: none;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 10px;
+    color: white;
+    font-family: monospace;
+    font-size: 16px;
+}
+
+.touch-controls button:active {
+    background: rgba(255, 255, 255, 0.35);
+}
+
+.touch-joystick {
+    position: absolute;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--edge-gap));
+    left: calc(env(safe-area-inset-left, 0px) + var(--edge-gap));
+    width: min(var(--joystick-size), 32dvh);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.10);
+    pointer-events: auto;
+    touch-action: none;
+}
+.touch-knob {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: min(var(--knob-size), 13dvh);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255,255,255,.25);
+    border: 1px solid rgba(255,255,255,.6);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.touch-actions {
+    position: absolute;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--edge-gap));
+    right: calc(env(safe-area-inset-right, 0px) + var(--edge-gap));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.touch-actions button {
+    min-width: var(--action-width);
+    min-height: var(--action-height);
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 14px;
+}
+@media (orientation: landscape) and (max-height: 420px) {
+    .touch-actions { flex-direction: row; flex-wrap: wrap; max-width: 180px; justify-content: flex-end; }
+}
+
+@media (any-pointer: coarse) {
+    .touch-controls {
+        display: block;
+    }
+}
+
+
+/* =========================================
+   INITIAL STARTUP SCREEN
+   ========================================= */
+
+.startup-screen {
+    position: fixed;
+    inset: 0;
+
+    z-index: 1000;
+
+    display: block;
+
+    width: 100%;
+    height: 100dvh;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+    border-radius: 0;
+
+    background: #000000;
+    color: #ffffff;
+
+    font-family: 'Chakra Petch', sans-serif;
+    font-weight: 400;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    user-select: none;
+    -webkit-user-select: none;
+
+    touch-action: manipulation;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    /* Responsive 1920 × 1080 scaling. */
+
+    --startup-unit: min(
+        calc(100vw / 1920),
+        calc(100dvh / 1080)
+    );
+}
+
+/* Shared text positioning. */
+
+.startup-title,
+.startup-prompt,
+.startup-recommendation,
+.startup-version {
+    position: absolute;
+
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    white-space: nowrap;
+
+    pointer-events: none;
+
+    line-height: 1.2;
+}
+
+/* Universe title. */
+
+.startup-title {
+    top: 30%;
+
+    font-size: clamp(
+        26px,
+        calc(84 * var(--startup-unit)),
+        84px
+    );
+}
+
+/* Main activation prompt. */
+
+.startup-prompt {
+    top: 48%;
+
+    font-size: clamp(
+        18px,
+        calc(42 * var(--startup-unit)),
+        42px
+    );
+
+    transition: opacity 0.2s ease;
+}
+
+/* Headphone recommendation. */
+
+.startup-recommendation {
+    top: 55%;
+
+    font-size: clamp(
+        13px,
+        calc(30 * var(--startup-unit)),
+        30px
+    );
+
+    color: #999999;
+}
+
+/* Version information. */
+
+.startup-version {
+    top: 90%;
+
+    font-size: clamp(
+        16px,
+        calc(40 * var(--startup-unit)),
+        40px
+    );
+}
+
+/* Hover feedback. */
+
+.startup-screen:not(:disabled):hover .startup-prompt {
+    opacity: 0.75;
+}
+
+/* Keyboard accessibility. */
+
+.startup-activate:focus {
+    outline: none;
+}
+
+.startup-activate:focus-visible .startup-prompt {
+    text-decoration: underline;
+    text-underline-offset: 8px;
+}
+
+/* Loading state. */
+
+.startup-screen:disabled {
+    cursor: wait;
+}
+
+
+/* =========================================
+   AUDIO HUD
+   ========================================= */
+
+.audio-hud {
+    position: fixed;
+
+    z-index: 20;
+
+    pointer-events: none;
+
+    overflow: hidden;
+
+    color: white;
+
+    font-family: 'Chakra Petch', monospace;
+
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.audio-hud[hidden],
+.audio-hud [hidden] {
+    display: none !important;
+}
+
+.audio-hud-viewport {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    transform-origin: top left;
+
+    pointer-events: none;
+}
+
+/* =========================================
+   VOLUME SLIDERS
+   ========================================= */
+
+.audio-hud-slider {
+    position: absolute;
+
+    width: 314px;
+
+    height: 100px;
+
+    pointer-events: none;
+}
+
+.audio-hud-range {
+    display: block;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 314px;
+    height: 64px;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+
+    background-image: var(--audio-bar);
+
+    background-repeat: no-repeat;
+
+    background-position: center;
+
+    background-size: 250px 16px;
+
+    image-rendering: pixelated;
+
+    cursor: pointer;
+
+    pointer-events: auto;
+
+    touch-action: none;
+}
+
+/* Chrome, Safari and Edge */
+
+.audio-hud-range::-webkit-slider-runnable-track {
+    height: 64px;
+
+    background: transparent;
+}
+
+.audio-hud-range::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 64px;
+    height: 64px;
+
+    border: none;
+
+    border-radius: 0;
+
+    background-image: var(--audio-knob);
+
+    background-size: contain;
+
+    background-repeat: no-repeat;
+
+    background-color: transparent;
+
+    image-rendering: pixelated;
+
+    cursor: grab;
+}
+
+.audio-hud-range:hover::-webkit-slider-thumb,
+.audio-hud-range:focus-visible::-webkit-slider-thumb {
+    background-image: var(--audio-knob-hover);
+}
+
+.audio-hud-range:active::-webkit-slider-thumb {
+    cursor: grabbing;
+}
+
+/* Firefox */
+
+.audio-hud-range::-moz-range-track {
+    height: 64px;
+
+    background: transparent;
+}
+
+.audio-hud-range::-moz-range-thumb {
+    width: 64px;
+    height: 64px;
+
+    border: none;
+
+    border-radius: 0;
+
+    background-image: var(--audio-knob);
+
+    background-size: contain;
+
+    background-repeat: no-repeat;
+
+    background-color: transparent;
+
+    image-rendering: pixelated;
+
+    cursor: grab;
+}
+
+.audio-hud-range:hover::-moz-range-thumb,
+.audio-hud-range:focus-visible::-moz-range-thumb {
+    background-image: var(--audio-knob-hover);
+}
+
+.audio-hud-range:active::-moz-range-thumb {
+    cursor: grabbing;
+}
+
+.audio-hud-range:focus-visible {
+    outline: 2px solid white;
+
+    outline-offset: 4px;
+}
+
+/* Volume labels */
+
+.audio-hud-label {
+    display: block;
+
+    width: 100%;
+
+    font-size: 28px;
+
+    line-height: 36px;
+
+    text-align: center;
+
+    color: white;
+
+    pointer-events: none;
+}
+
+/* =========================================
+   NOW LISTENING
+   ========================================= */
+
+.audio-hud-listening {
+    position: absolute;
+
+    max-width: 600px;
+
+    color: white;
+
+    pointer-events: none;
+}
+
+.audio-hud-listening-heading {
+    font-size: 30px;
+
+    line-height: 40px;
+}
+
+.audio-hud-listening-track {
+    margin-top: 5px;
+
+    font-size: 28px;
+
+    line-height: 36px;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   MOBILE ACCESSIBILITY
+   ========================================= */
+
+@media (any-pointer: coarse) {
+    .audio-hud-slider {
+        transform: none;
+
+        transform-origin: top right;
+    }
+}
+
+
+/* =========================================
+   AUDIO HUD — ORIGINAL SLIDER APPEARANCE
+   ========================================= */
+
+.audio-hud-slider {
+    position: absolute;
+
+    width: 314px;
+    height: 100px;
+}
+
+/* Render the original bar independently. */
+
+.audio-hud-slider::before {
+    content: '';
+
+    position: absolute;
+
+    left: 32px;
+    top: 24px;
+
+    width: 250px;
+    height: 16px;
+
+    background-image: var(--audio-bar);
+    background-size: 250px 16px;
+    background-repeat: no-repeat;
+
+    image-rendering: pixelated;
+
+    pointer-events: none;
+}
+
+/* Transparent interactive area. */
+
+.audio-hud-range {
+    position: relative;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 314px;
+    height: 64px;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent !important;
+
+    box-shadow: none;
+
+    cursor: pointer;
+}
+
+/* Chrome, Safari and Edge */
+
+.audio-hud-range::-webkit-slider-runnable-track {
+    height: 64px;
+
+    background: transparent !important;
+
+    border: none;
+    box-shadow: none;
+}
+
+.audio-hud-range::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 64px;
+    height: 64px;
+
+    border: none;
+    border-radius: 0;
+
+    background-color: transparent;
+    background-image: var(--audio-knob);
+    background-size: 64px 64px;
+    background-repeat: no-repeat;
+
+    box-shadow: none;
+
+    image-rendering: pixelated;
+}
+
+/* Firefox */
+
+.audio-hud-range::-moz-range-track {
+    height: 64px;
+
+    background: transparent !important;
+
+    border: none;
+    box-shadow: none;
+}
+
+.audio-hud-range::-moz-range-progress {
+    background: transparent;
+}
+
+.audio-hud-range::-moz-range-thumb {
+    width: 64px;
+    height: 64px;
+
+    border: none;
+    border-radius: 0;
+
+    background-color: transparent;
+    background-image: var(--audio-knob);
+    background-size: 64px 64px;
+    background-repeat: no-repeat;
+
+    box-shadow: none;
+
+    image-rendering: pixelated;
+}
+
+/* Original hover artwork */
+
+.audio-hud-range:hover::-webkit-slider-thumb,
+.audio-hud-range:focus-visible::-webkit-slider-thumb {
+    background-image: var(--audio-knob-hover);
+}
+
+.audio-hud-range:hover::-moz-range-thumb,
+.audio-hud-range:focus-visible::-moz-range-thumb {
+    background-image: var(--audio-knob-hover);
+}
+
+/* Match original label positioning. */
+
+.audio-hud-label {
+    font-size: 28px;
+    line-height: 36px;
+
+    margin: 0;
+
+    text-align: center;
+}
+
+
+/* =========================================
+   GLOBAL TRANSITION OVERLAY
+   ========================================= */
+
+.transition-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 2000;
+
+    background-color: #000000;
+
+    opacity: 0;
+
+    pointer-events: auto;
+
+    user-select: none;
+
+    -webkit-user-select: none;
+
+    touch-action: none;
+}
+
+.transition-overlay[hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   ANIMATED AUDIO HUD SLIDERS
+   ========================================= */
+
+.audio-hud-slider {
+    position: absolute;
+
+    width: 314px;
+    height: 100px;
+
+    pointer-events: none;
+}
+
+/* Disable previous bar implementation. */
+
+.audio-hud-slider::before {
+    content: none;
+}
+
+/* Visible bar sprite. */
+
+.audio-hud-bar {
+    position: absolute;
+
+    left: 32px;
+    top: 24px;
+
+    width: 250px;
+    height: 16px;
+
+    background-image: var(--audio-bar);
+    background-size: 250px 16px;
+    background-repeat: no-repeat;
+
+    image-rendering: pixelated;
+
+    pointer-events: none;
+}
+
+/* Normal knob sprite. */
+
+.audio-hud-knob {
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 64px;
+    height: 64px;
+
+    background-image: var(--audio-knob);
+    background-size: 64px 64px;
+    background-repeat: no-repeat;
+
+    image-rendering: pixelated;
+
+    pointer-events: none;
+
+    will-change: transform;
+}
+
+/* Hover sprite overlay. */
+
+.audio-hud-knob-hover {
+    position: absolute;
+
+    inset: 0;
+
+    background-image: var(--audio-knob-hover);
+    background-size: 64px 64px;
+    background-repeat: no-repeat;
+
+    image-rendering: pixelated;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    will-change: opacity;
+}
+
+/* Invisible native input.
+   Handles mouse, touch and keyboard. */
+
+.audio-hud-range {
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 314px;
+    height: 64px;
+
+    margin: 0;
+    padding: 0;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    opacity: 0;
+
+    background: transparent !important;
+
+    border: none;
+    box-shadow: none;
+
+    pointer-events: auto;
+
+    cursor: pointer;
+
+    touch-action: none;
+}
+
+/* Native thumb retains its dimensions
+   for accurate range calculations. */
+
+.audio-hud-range::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 64px;
+    height: 64px;
+
+    border: none;
+    background: transparent !important;
+}
+
+.audio-hud-range::-moz-range-thumb {
+    width: 64px;
+    height: 64px;
+
+    border: none;
+    background: transparent !important;
+}
+
+/* Volume label. */
+
+.audio-hud-label {
+    position: absolute;
+
+    left: 0;
+    top: 64px;
+
+    width: 100%;
+
+    margin: 0;
+
+    font-size: 28px;
+    line-height: 36px;
+
+    text-align: center;
+
+    pointer-events: none;
+}
+
+/* Visible keyboard focus indicator. */
+
+.audio-hud-slider:has(
+    .audio-hud-range:focus-visible
+) .audio-hud-knob {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+
+/* Pause menu: original artwork, canvas-relative coordinates. */
+.pause-overlay { position: fixed; z-index: 40; overflow: hidden; pointer-events: none; }
+.pause-overlay[hidden] { display: none !important; }
+.pause-viewport { position: absolute; width: 1920px; height: 1080px; transform-origin: top left; font-family: 'Chakra Petch', monospace; color: white; pointer-events: none; }
+.pause-dim { position: absolute; inset: 0; background: black; opacity: 0; }
+.pause-panel { position: absolute; left: 160px; top: 80px; width: 1600px; height: 920px; background-size: 100% 100%; image-rendering: pixelated; opacity: 0; }
+.pause-panel h2 { position: absolute; top: 120px; left: 687px; margin: 0; font-size: 80px; font-weight: 400; }
+.pause-option { position: absolute; left: 682px; width: 560px; height: 160px; padding: 0; border: 0; background-color: transparent; background-size: 100% 100%; image-rendering: pixelated; color: white; font: 400 48px 'Chakra Petch', monospace; cursor: pointer; pointer-events: auto; opacity: 0; }
+.pause-option:disabled { pointer-events: none; cursor: default; }
+.pause-hover { position: absolute; inset: 0; background-size: 100% 100%; opacity: 0; pointer-events: none; }
+.pause-label { position: relative; pointer-events: none; }
+.pause-option:focus-visible { outline: 3px solid white; }
+.pause-option[data-available='false'] .pause-label { opacity: .55; }
+
+/* Project information: above the HUD, below pause. */
+.project-overlay { position: fixed; z-index: 30; overflow: hidden; pointer-events: none; }
+.project-overlay[hidden] { display: none !important; }
+.project-viewport { position: absolute; width: 1920px; height: 1080px; transform-origin: top left; color: white; font-family: 'Chakra Petch', monospace; }
+.project-image { position: absolute; image-rendering: pixelated; max-width: none; }
+.project-artwork { transform: translate(-50%, -50%); }
+.project-text { position: absolute; white-space: pre-wrap; overflow-wrap: break-word; }
+.audio-hud[inert] .audio-hud-range { pointer-events: none; }
+
+/* Original startup room */
+.startup-room { position:fixed; z-index:12; overflow:hidden; pointer-events:none; }
+.startup-room[hidden] { display:none; }
+.startup-room-viewport { position:absolute; width:1920px; height:1080px; transform-origin:top left; font-family:'Chakra Petch',monospace; }
+.startup-room-text { position:absolute; left:980px; transform:translate(-50%,-50%); white-space:nowrap; }
+.startup-room-button { position:absolute; padding:0; border:0; background-color:transparent; background-size:100% 100%; image-rendering:pixelated; pointer-events:auto; cursor:pointer; }
+.startup-room-button:disabled { cursor:default; }
+.startup-room-hover { position:absolute; inset:0; background-size:100% 100%; opacity:0; pointer-events:none; }
+.startup-room-arrow { position:absolute; top:100%; left:50%; transform:translateX(-50%); color:#5140ff; font-size:80px; opacity:0; pointer-events:none; }
+.startup-room-credit { position:absolute; inset:0; display:grid; place-items:center; color:white; font-size:30px; }
+.audio-hud-startup .audio-hud-label { left:307px; top:12px; width:190px; text-align:left; color:black; }
+.audio-hud-startup .audio-hud-slider { transform:none; }
+
+/* Navigation instructions */
+.navigation-room { position:fixed; z-index:9; overflow:hidden; user-select:none; touch-action:manipulation; }
+.navigation-viewport { position:absolute; width:1920px; height:1080px; transform-origin:top left; font-family:'Chakra Petch',sans-serif; color:white; }
+.navigation-line { position:absolute; left:952px; width:760px; transform:translate(-50%,-50%); text-align:center; line-height:1.35; pointer-events:none; }
+
+/* Bad ending cutscene */
+.bad-ending { position:fixed; z-index:12; overflow:hidden; background:black; color:white; user-select:none; }
+.bad-ending-active .touch-controls { display:none !important; }
+.bad-ending-error { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:700 152px 'Chakra Petch',sans-serif; white-space:nowrap; }
+.bad-ending-line { position:absolute; left:50%; transform:translateX(-50%); font:400 77px 'Chakra Petch',sans-serif; opacity:0; white-space:nowrap; }
+.bad-ending-yes { left:835px; top:544px; width:250px; height:149px; opacity:0; }
+.bad-ending-yes .startup-room-arrow { color:white; }
+.bad-ending-shader { position:absolute; inset:0; width:1920px; height:1080px; pointer-events:none; }
+.bad-ending-shader-active .bad-ending-error, .bad-ending-shader-active .bad-ending-line { visibility:hidden; }
+.bad-ending-shader-active .bad-ending-yes { background-image:none !important; }
+.bad-ending-shader-active .startup-room-arrow { visibility:hidden; }
+
+/* The unified shader is visual only. Original DOM controls remain clickable.
+   The transition overlay stays above it to guarantee complete black fades. */
+.unified-shader { position:fixed; inset:0; width:100%; height:100%; z-index:1500; pointer-events:none; image-rendering:pixelated; }
+.unified-shader[hidden] { display:none !important; }
+
+/* Original credits page, composed by the global shader. */
+.credits-room { position:fixed; z-index:9; overflow:hidden; pointer-events:none; }
+.credits-viewport { position:absolute; width:1920px; height:1080px; transform-origin:top left; font-family:'Chakra Petch',sans-serif; color:white; }
+.credits-line { position:absolute; left:952px; width:850px; transform:translate(-50%,-50%); text-align:center; line-height:1.35; }
+.credits-back { position:absolute; right:96px; top:55px; padding:0; border:0; background:transparent; color:white; font:400 28px 'Chakra Petch',sans-serif; cursor:pointer; pointer-events:auto; }
+.credits-back span { color:orange; }
+.credits-room[inert] .credits-back { pointer-events:none; }
+.audio-hud-credits .audio-hud-listening { display:none !important; }
+
+/* Secret personnel archive */
+.resume-room { position:fixed; z-index:9; overflow:hidden; }
+.resume-viewport { position:absolute; width:1920px; height:1080px; transform-origin:top left; font-family:'Chakra Petch',sans-serif; color:white; }
+.resume-frame { position:absolute; left:80px; top:40px; width:1760px; height:960px; background-image:var(--archive-frame); background-size:100% 100%; image-rendering:pixelated; pointer-events:none; }
+/* Fixed header, with clearance for the decorative corners. */
+.resume-viewport header { position:absolute; left:235px; top:155px; width:1450px; padding:0; }
+.resume-viewport h1 { font-size:50px; line-height:1.12; margin:8px 0 10px; }
+.resume-viewport p { margin:6px 0; }
+.resume-role { color:#5140FF; font-weight:600; }
+.resume-meta { color:#FFFFFF; font-size:22px; }
+.resume-viewport header .resume-role { font-size:28px; }
+.resume-viewport a { color:#5140FF; }
+/* Text-only section shortcuts; native buttons preserve keyboard accessibility. */
+.resume-index { position:absolute; left:235px; top:355px; width:340px; box-sizing:border-box; padding-right:12px; border-right:1px solid #453c60; }
+.resume-index button { display:block; width:100%; min-height:52px; margin:0 0 6px; padding:3px 0; border:0; background:transparent; text-align:left; font:400 23px/1.25 'Chakra Petch',sans-serif; color:#ddd; cursor:pointer; }
+.resume-index button[aria-current="true"] { color:#FF40D4; font-weight:600; }
+.resume-index button:hover { color:#FF40D4; }
+.resume-index button:focus-visible { outline:2px solid #FF40D4; }
+/* Independent scrolling region, inset from the bottom and right frame edges. */
+.resume-scroll { position:absolute; left:615px; top:355px; width:1070px; height:520px; box-sizing:border-box; padding:0 20px 12px 0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; touch-action:pan-y; font-size:24px; line-height:1.35; scrollbar-color:#8874dc #211c35; overflow-wrap:break-word; }
+.resume-scroll h2 { font-size:30px; line-height:1.2; color:#5140FF; margin:0 0 12px; }
+.resume-scroll h3 { font-size:27px; margin:0 0 5px; }
+.resume-scroll section { margin-bottom:24px; }
+.resume-scroll article { margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #655a91; }
+.resume-scroll ul { list-style:none; padding-left:12px; margin:10px 0; }
+.resume-back { position:absolute; left:660px; top:1010px; width:600px; background:transparent; color:white; border:0; padding:12px; font:inherit; font-size:28px; cursor:pointer; }
+.resume-back span { color:#ffa500; }
+body:has(.resume-room) .touch-controls { display:none !important; }
+
+/* Archive-only scroll affordance; the unified shader may omit native scrollbars. */
+.resume-scroll { scrollbar-width:thin; }
+.resume-scroll::-webkit-scrollbar { width:8px; }
+.resume-scroll::-webkit-scrollbar-track { background:#211c35; }
+.resume-scroll::-webkit-scrollbar-thumb { background:#8874dc; }
+
+/* Gallery overflow navigation: extra projects share the existing four pedestals. */
+.project-next { position:absolute; left:890px; top:850px; pointer-events:auto; background:transparent; color:#fff; border:1px solid #5140ff; padding:12px 24px; font:28px 'Chakra Petch',sans-serif; cursor:pointer; }
+.project-next[hidden] { display:none; }
+.project-next:hover { color:#5140ff; }
+
+/* Project details flow naturally; the scroll region ends above navigation. */
+.project-details { position:absolute; left:890px; width:650px; overflow-y:auto; pointer-events:auto; padding-right:12px; box-sizing:border-box; }
+.project-details .project-text { position:static; width:auto !important; }
+.project-links { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:22px; font-size:26px; }
+.project-links[hidden] { display:none; }
+.project-links a { color:#a69aff; text-decoration:underline; pointer-events:auto; }
+.project-links span { color:#aaa; }
+.project-links a:focus-visible, .project-previous:focus-visible, .project-next:focus-visible { outline:2px solid #a69aff; }
+.project-previous { position:absolute; left:890px; top:850px; pointer-events:auto; background:transparent; color:white; border:1px solid #5140ff; padding:12px 20px; font:24px 'Chakra Petch',sans-serif; cursor:pointer; }
+.project-next { left:1160px; font-size:24px; }
+.project-previous[hidden] { display:none; }
+
+/* Project information: center the whole stack when it fits; scroll from the top when it does not. */
+.project-content { position:absolute; display:flex; flex-direction:column; overflow-y:auto; pointer-events:auto; box-sizing:border-box; padding-right:12px; }
+.project-content-stack { display:flex; flex-direction:column; flex-shrink:0; gap:18px; margin-block:auto; }
+.project-content .project-details { position:static; width:100%; height:auto; overflow:visible; padding:0; }
+
+/* Mobile HUD uses physical viewport spacing, independent of camera zoom. */
+.audio-hud-mobile .audio-hud-slider {
+    left: auto !important;
+    right: var(--mobile-slider-right);
+    top: var(--mobile-slider-top) !important;
+    transform: scale(var(--mobile-slider-scale));
+    transform-origin: top right;
+}
+.audio-hud-mobile .audio-hud-slider:nth-child(2) {
+    top: var(--mobile-slider-second) !important;
+}
+
+/* Mobile pause menu: screen-space layout, independent of the world camera. */
+.pause-overlay.pause-mobile { inset: 0; width: 100%; height: 100dvh; }
+.pause-mobile .pause-viewport {
+    inset: 0; width: 100%; height: 100%; transform: none;
+    --menu-width: min(620px, calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    --menu-height: min(440px, 65dvh);
+}
+.pause-mobile .pause-panel {
+    left: 50%; top: 50%; width: var(--menu-width); height: var(--menu-height);
+    transform: translate(-50%, -50%);
+}
+.pause-mobile .pause-panel h2 {
+    left: 0; top: 16%; width: 100%; text-align: center;
+    font-size: clamp(24px, 7dvh, 38px); line-height: 1.15;
+}
+.pause-mobile .pause-panel p { display: none; }
+.pause-mobile .pause-option {
+    left: 50%; transform: translate(-50%, -50%);
+    width: min(270px, calc(var(--menu-width) * .72));
+    height: clamp(44px, 10dvh, 76px);
+    font-size: clamp(16px, 4.5dvh, 23px);
+}
+.pause-mobile .pause-option:nth-of-type(1) { top: calc(50% - var(--menu-height) * .08) !important; }
+.pause-mobile .pause-option:nth-of-type(2) { top: calc(50% + var(--menu-height) * .20) !important; }
+@media (orientation: landscape) and (max-height: 420px) {
+    .pause-mobile .pause-viewport { --menu-height: min(310px, 82dvh); --menu-width: min(500px, 65vw); }
+}
+
+@media (orientation: portrait) {
+    .pause-mobile .pause-panel h2 {
+        top: 16%;
+    }
+    .pause-mobile .pause-option:nth-of-type(1) {
+        top: 49% !important;
+    }
+    .pause-mobile .pause-option:nth-of-type(2) {
+        top: 62% !important;
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "/": "startUp",
+  "/home": "homePage",
+  "/about": "aboutPage",
+  "/projects": "projectPage",
+  "/music": "musicPage",
+  "/contact": "contactPage",
+  "/credits": "creditsPage",
+  "/resume": "resumePage"
+}

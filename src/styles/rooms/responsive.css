@@ -1,0 +1,306 @@
+/* Fixed rooms: mobile screen-space UI, independent of the world camera. */
+@media (any-pointer: coarse) {
+    .startup-screen .startup-title { font-size: clamp(28px, 7vw, 48px); }
+    .startup-screen .startup-prompt { font-size: clamp(18px, 4vw, 25px); }
+    .startup-screen .startup-recommendation { font-size: 15px; top: 60%; }
+    .startup-screen .startup-version { font-size: 16px; top: 88%; }
+    .startup-room, .navigation-room, .resume-room {
+        inset: 0 !important; width: 100% !important; height: 100dvh !important;
+    }
+    .startup-room-viewport, .navigation-viewport, .resume-viewport {
+        inset: 0; width: 100%; height: 100%; transform: none !important;
+    }
+    /* Cover the viewport with the existing animated background, without stretching. */
+    body:has(.startup-room:not([hidden])) #app canvas,
+    body:has(.resume-room) #app canvas {
+        flex-shrink: 0;
+        width: max(100vw, calc(100dvh * 16 / 9)) !important;
+        height: max(100dvh, calc(100vw * 9 / 16)) !important;
+    }
+    body:has(.startup-room:not([hidden])) .touch-controls { display: none !important; }
+    .startup-room-text { left: 50%; width: 90%; text-align: center; white-space: normal; }
+    .startup-room-text:nth-child(1) { top: 22% !important; font-size: 18px !important; }
+    .startup-room-text:nth-child(2) { top: 30% !important; font-size: clamp(28px, 7vw, 48px) !important; }
+    .startup-room-text:nth-child(3) { top: 42% !important; font-size: 19px !important; }
+    .startup-room-button { transform: translate(-50%, -50%); }
+    .startup-room-button[aria-label="yes"] { left: 30% !important; top: 56% !important; width: 110px !important; height: 66px !important; }
+    .startup-room-button[aria-label="no"] { left: 70% !important; top: 56% !important; width: 88px !important; height: 60px !important; }
+    .startup-room-arrow { font-size: 28px; }
+    .startup-room-button[aria-label="credits"] { left: 35% !important; top: 73% !important; width: 88px !important; height: 44px !important; }
+    .startup-room-credit { font-size: 16px; }
+    .startup-room-button[aria-label="settings"] { left: 65% !important; top: 73% !important; width: 44px !important; height: 44px !important; }
+    .startup-room-button:nth-of-type(n+5) { top: 88% !important; width: 44px !important; height: 44px !important; }
+    .startup-room-button:nth-of-type(5) { left: 18% !important; }
+    .startup-room-button:nth-of-type(6) { left: 34% !important; }
+    .startup-room-button:nth-of-type(7) { left: 50% !important; }
+    .startup-room-button:nth-of-type(8) { left: 66% !important; }
+    .startup-room-button:nth-of-type(9) { left: 82% !important; }
+    /* Startup only: white slider artwork, positioned in actual screen pixels. */
+    body:has(.startup-room:not([hidden])) .audio-hud { inset: 0 !important; width: 100% !important; height: 100dvh !important; }
+    body:has(.startup-room:not([hidden])) .audio-hud-viewport { width: 100% !important; height: 100% !important; transform: none !important; }
+    body:has(.startup-room:not([hidden])) .audio-hud-slider { left: auto !important; right: 12px; top: 4px !important; transform: scale(.45); transform-origin: top right; }
+    body:has(.startup-room:not([hidden])) .audio-hud-slider:nth-child(2) { top: 49px !important; }
+    body:has(.startup-room:not([hidden])) .audio-hud-listening { display: none; }
+    .navigation-viewport { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: clamp(8px, 2dvh, 20px); padding: 20px 24px 64px; }
+    .navigation-line { position: static; transform: none; width: min(100%, 650px); font-size: clamp(16px, 4vw, 21px) !important; }
+    .navigation-line:first-child { font-size: clamp(23px, 6vw, 32px) !important; margin-bottom: 8px; }
+    .navigation-line:last-child { margin-top: 12px; font-size: 16px !important; }
+    body:has(.navigation-room) .touch-joystick, body:has(.navigation-room) .touch-actions button:not(:last-child) { display: none; }
+    .resume-viewport { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; padding: 24px max(24px, env(safe-area-inset-right)) 18px max(24px, env(safe-area-inset-left)); }
+    .resume-frame { inset: 6px; width: auto; height: auto; z-index: -1; }
+    .resume-viewport header, .resume-index, .resume-scroll, .resume-back { position: static; width: auto; height: auto; min-width: 0; min-height: 0; }
+    .resume-viewport header { overflow-wrap: anywhere; }
+    .resume-viewport h1 { font-size: 28px; margin: 4px 0; }
+    .resume-viewport header .resume-role { font-size: 17px; }
+    .resume-meta { font-size: 13px; }
+    .resume-index { display: flex; gap: 12px; overflow-x: auto; touch-action: pan-x; border-right: 0; border-bottom: 1px solid #655a91; padding: 0; }
+    .resume-index button { flex: 0 0 auto; width: auto; min-height: 44px; margin: 0; font-size: 15px; white-space: nowrap; }
+    .resume-scroll { font-size: 16px; padding: 0 8px 8px 0; }
+    .resume-scroll h2 { font-size: 21px; }
+    .resume-scroll h3 { font-size: 18px; }
+    .resume-back { min-height: 44px; font-size: 16px; padding: 4px; }
+}
+@media (any-pointer: coarse) and (orientation: landscape) {
+    .startup-room-text:nth-child(1) { top: 12% !important; font-size: 15px !important; }
+    .startup-room-text:nth-child(2) { top: 24% !important; font-size: clamp(26px, 9dvh, 40px) !important; }
+    .startup-room-text:nth-child(3) { top: 39% !important; font-size: 17px !important; }
+    .startup-room-button[aria-label="yes"] { left: 36% !important; top: 60% !important; width: 100px !important; height: 60px !important; }
+    .startup-room-button[aria-label="no"] { left: 64% !important; top: 60% !important; width: 82px !important; height: 56px !important; }
+    .startup-room-button[aria-label="credits"] { left: 12% !important; top: 88% !important; }
+    .startup-room-button[aria-label="settings"] { left: 26% !important; top: 88% !important; }
+    .startup-room-button:nth-of-type(5) { left: 54% !important; }
+    .startup-room-button:nth-of-type(6) { left: 63% !important; }
+    .startup-room-button:nth-of-type(7) { left: 72% !important; }
+    .startup-room-button:nth-of-type(8) { left: 81% !important; }
+    .startup-room-button:nth-of-type(9) { left: 90% !important; }
+    .navigation-viewport { gap: 5px; padding: 8px 24px 28px; }
+    .navigation-line { font-size: clamp(14px, 5dvh, 19px) !important; }
+    .navigation-line:first-child { font-size: clamp(20px, 7dvh, 28px) !important; margin-bottom: 2px; }
+    .navigation-line:last-child { margin-top: 4px; }
+    .resume-viewport { grid-template-columns: minmax(120px, 25%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px 16px; padding-top: 18px; padding-bottom: 8px; }
+    .resume-viewport header { grid-column: 1 / -1; }
+    .resume-viewport h1 { font-size: 22px; }
+    .resume-viewport header .resume-role { font-size: 15px; }
+    .resume-index { display: block; overflow: auto; touch-action: pan-y; border-bottom: 0; border-right: 1px solid #655a91; }
+    .resume-index button { width: 100%; white-space: normal; min-height: 36px; font-size: 14px; }
+    .resume-scroll { font-size: 15px; }
+    .resume-back { grid-column: 1 / -1; min-height: 36px; }
+}
+
+/* Mobile refinement: keep the city below the interactive content. */
+@media (any-pointer: coarse) {
+    body:has(.startup-room:not([hidden])) #app canvas {
+        position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+        width: max(100vw, calc(48dvh * 16 / 9)) !important;
+        height: max(48dvh, calc(100vw * 9 / 16)) !important;
+        bottom: -8dvh; 
+    }
+    .startup-room-viewport, .resume-viewport { inset: 0 !important; width: 100% !important; height: 100% !important; }
+    .startup-room .startup-room-text { left: 50%; }
+    .startup-room-text:nth-child(1) { top: 20% !important; }
+    .startup-room-text:nth-child(2) { top: 26% !important; }
+    .startup-room-text:nth-child(3) { top: 33% !important; }
+    .startup-room-button[aria-label="yes"], .startup-room-button[aria-label="no"] { top: 43% !important; background-size: contain; background-repeat: no-repeat; background-position: center; }
+    .startup-room-button[aria-label="credits"], .startup-room-button[aria-label="settings"] { top: 58% !important; }
+    .resume-room .resume-viewport { padding: 0; isolation: isolate; }
+    .resume-room .resume-frame { inset: 0; width: 100%; height: 100%; z-index: 0; }
+    .resume-room .resume-viewport { grid-template-rows: auto auto minmax(0,1fr) auto; padding: max(11dvh, 36px) max(12vw, calc(env(safe-area-inset-right, 0px) + 18px)) max(10dvh, 36px) max(12vw, calc(env(safe-area-inset-left, 0px) + 18px)); gap: 6px; }
+    .resume-room .resume-viewport header, .resume-room .resume-index, .resume-room .resume-scroll, .resume-room .resume-back { position: relative; inset: auto; width: auto; height: auto; z-index: 1; min-height: 0; min-width: 0; }
+    .resume-room .resume-viewport header p { margin: 2px 0; line-height: 1.25; }
+    .resume-room .resume-viewport h1 { font-size: 24px; margin: 3px 0; }
+    .resume-room .resume-viewport header .resume-role { font-size: 16px; }
+    .resume-room .resume-meta { font-size: 12px; }
+    .resume-room .resume-scroll { font-size: 15px; }
+    .resume-room .resume-back { font-size: 15px; min-height: 44px; }
+    .pause-mobile .pause-close-mobile { display: block; position: absolute; left: 50%; top: calc(50% + var(--menu-height) * .36); transform: translate(-50%, -50%); min-height: 44px; min-width: 88px; border: 0; background: transparent; color: #ffa500; font: 400 17px 'Chakra Petch', sans-serif; pointer-events: auto; }
+    .pause-mobile .pause-close-mobile:disabled { pointer-events: none; }
+}
+@media (any-pointer: coarse) and (orientation: landscape) {
+    body:has(.startup-room:not([hidden])) #app canvas { width: max(100vw, calc(38dvh * 16 / 9)) !important; height: max(38dvh, calc(100vw * 9 / 16)) !important; bottom: -12dvh; }
+    .startup-room-text:nth-child(1) { top: 10% !important; }
+    .startup-room-text:nth-child(2) { top: 22% !important; }
+    .startup-room-text:nth-child(3) { top: 34% !important; }
+    .startup-room-button[aria-label="yes"], .startup-room-button[aria-label="no"] { top: 50% !important; height: 44px !important; }
+    .startup-room-button[aria-label="credits"], .startup-room-button[aria-label="settings"] { top: 78% !important; }
+    .startup-room-button:nth-of-type(n+5) { top: 78% !important; }
+    .resume-room .resume-viewport { grid-template-rows: auto minmax(0,1fr) auto; padding: max(11dvh, 24px) max(9vw, calc(env(safe-area-inset-right, 0px) + 18px)) max(10dvh, 24px) max(9vw, calc(env(safe-area-inset-left, 0px) + 18px)); gap: 4px 14px; }
+    .resume-room .resume-viewport h1 { font-size: 20px; }
+    .resume-room .resume-viewport header .resume-role { font-size: 14px; }
+    .resume-room .resume-scroll { font-size: 14px; }
+    .resume-room .resume-back { min-height: 36px; }
+    .pause-mobile .pause-close-mobile { top: calc(50% + var(--menu-height) * .39); }
+}
+
+/* Startup polish: portrait is the reference; keep controls above the city. */
+@media (any-pointer: coarse) {
+    .startup-room .startup-social {
+        background-image: var(--mobile-social-image) !important;
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        top: 72% !important;
+    }
+    .startup-room .startup-social .startup-room-hover {
+        background-image: var(--mobile-social-hover) !important;
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+}
+@media (any-pointer: coarse) and (orientation: landscape) {
+    body:has(.startup-room:not([hidden])) #app canvas {
+        /* The tallest building begins about 41% down the original texture. */
+        --startup-city-height: max(38dvh, 56.25vw);
+        --startup-city-visible: 18dvh;
+        bottom: calc(var(--startup-city-visible) - var(--startup-city-height) * .60);
+    }
+    body:has(.startup-room:not([hidden])) .audio-hud { display: none !important; }
+    .startup-room .startup-room-text:nth-child(1) { top: 8% !important; font-size: 14px !important; }
+    .startup-room .startup-room-text:nth-child(2) { top: 20% !important; font-size: clamp(24px, 9dvh, 36px) !important; }
+    .startup-room .startup-room-text:nth-child(3) { top: 32% !important; font-size: 16px !important; }
+    .startup-room .startup-room-button[aria-label="yes"],
+    .startup-room .startup-room-button[aria-label="no"] { top: 48% !important; height: 42px !important; }
+    .startup-room .startup-room-button[aria-label="credits"],
+    .startup-room .startup-room-button[aria-label="settings"],
+    .startup-room .startup-social { top: 69% !important; height: 36px !important; }
+    .startup-room .startup-social { width: 36px !important; }
+    .startup-room .startup-room-button[aria-label="settings"] { width: 36px !important; }
+    .startup-room .startup-room-button[aria-label="credits"] { width: 76px !important; }
+}
+
+/* Landscape-only composition: compact central menu and unified footer. */
+@media (any-pointer: coarse) and (orientation: landscape) {
+    body:has(.startup-room:not([hidden])) #app canvas {
+        --startup-city-visible: 24dvh;
+    }
+    .startup-room .startup-room-text:nth-child(1) { top: 9% !important; font-size: 13px !important; }
+    .startup-room .startup-room-text:nth-child(2) { top: 18% !important; font-size: clamp(23px, 8dvh, 32px) !important; }
+    .startup-room .startup-room-text:nth-child(3) { top: 30% !important; font-size: 15px !important; }
+    .startup-room .startup-room-button[aria-label="yes"] { left: 40% !important; }
+    .startup-room .startup-room-button[aria-label="no"] { left: 60% !important; }
+    .startup-room .startup-room-button[aria-label="yes"],
+    .startup-room .startup-room-button[aria-label="no"] { top: 45% !important; }
+    .startup-room .startup-room-button[aria-label="credits"],
+    .startup-room .startup-room-button[aria-label="settings"],
+    .startup-room .startup-social { top: 64% !important; height: 44px !important; }
+    .startup-room .startup-room-button[aria-label="credits"] { left: calc(50% - 164px) !important; width: 76px !important; }
+    .startup-room .startup-room-button[aria-label="settings"] { left: calc(50% - 96px) !important; width: 44px !important; }
+    .startup-room .startup-social { width: 44px !important; background-size: 30px 30px; }
+    .startup-room .startup-social .startup-room-hover { background-size: 30px 30px; }
+    .startup-room .startup-social:nth-of-type(5) { left: calc(50% - 42px) !important; }
+    .startup-room .startup-social:nth-of-type(6) { left: calc(50% + 2px) !important; }
+    .startup-room .startup-social:nth-of-type(7) { left: calc(50% + 46px) !important; }
+    .startup-room .startup-social:nth-of-type(8) { left: calc(50% + 90px) !important; }
+    .startup-room .startup-social:nth-of-type(9) { left: calc(50% + 134px) !important; }
+}
+
+/* Landscape startup: black backdrop and evenly spaced lower footer. */
+@media (any-pointer: coarse) and (orientation: landscape) {
+    .startup-room:not([hidden]) { background-color: #000; }
+    .startup-room .startup-room-viewport {
+        --startup-footer-top: min(85%, calc(100% - 26px - env(safe-area-inset-bottom, 0px)));
+        --startup-footer-step: clamp(46px, 8vw, 62px);
+    }
+    .startup-room .startup-room-button[aria-label="credits"],
+    .startup-room .startup-room-button[aria-label="settings"],
+    .startup-room .startup-social { top: var(--startup-footer-top) !important; }
+    .startup-room .startup-room-button[aria-label="credits"] { left: calc(50% - 3 * var(--startup-footer-step) - 18px) !important; }
+    .startup-room .startup-room-button[aria-label="settings"] { left: calc(50% - 2 * var(--startup-footer-step) - 12px) !important; }
+    .startup-room .startup-social:nth-of-type(5) { left: calc(50% - var(--startup-footer-step)) !important; }
+    .startup-room .startup-social:nth-of-type(6) { left: 50% !important; }
+    .startup-room .startup-social:nth-of-type(7) { left: calc(50% + var(--startup-footer-step)) !important; }
+    .startup-room .startup-social:nth-of-type(8) { left: calc(50% + 2 * var(--startup-footer-step)) !important; }
+    .startup-room .startup-social:nth-of-type(9) { left: calc(50% + 3 * var(--startup-footer-step)) !important; }
+}
+
+/* Final landscape alignment: leave portrait and desktop untouched. */
+@media (any-pointer: coarse) and (orientation: landscape) {
+    .startup-room .startup-room-text:nth-child(1) { top: 15% !important; }
+    .startup-room .startup-room-text:nth-child(2) { top: 25% !important; }
+    .startup-room .startup-room-text:nth-child(3) { top: 37% !important; }
+    .startup-room .startup-room-button[aria-label="yes"],
+    .startup-room .startup-room-button[aria-label="no"] { top: 55% !important; }
+    /* Reserve a full touch target and clearance inside the visible frame. */
+    .pause-mobile .pause-viewport {
+        --menu-close-offset: .30;
+    }
+    .pause-mobile .pause-close-mobile {
+        top: calc(50% + var(--menu-height) * var(--menu-close-offset)) !important;
+        height: 44px;
+        padding: 0;
+        line-height: 44px;
+    }
+    .pause-mobile .pause-option:nth-of-type(1) {
+        top: calc(50% - var(--menu-height) * .16) !important;
+    }
+    .pause-mobile .pause-option:nth-of-type(2) {
+        top: calc(50% + var(--menu-height) * .07) !important;
+    }
+}
+
+/* Mobile pause: compact centered group with generous frame clearance. */
+@media (any-pointer: coarse) {
+    .pause-mobile .pause-panel h2 {
+        top: 21% !important;
+        left: 0;
+        width: 100%;
+        transform: translateY(-50%);
+    }
+    .pause-mobile .pause-option {
+        height: clamp(44px, calc(var(--menu-height) * .19), 76px);
+    }
+    .pause-mobile .pause-option:nth-of-type(1) {
+        top: calc(50% - var(--menu-height) * .10) !important;
+    }
+    .pause-mobile .pause-option:nth-of-type(2) {
+        top: calc(50% + var(--menu-height) * .10) !important;
+    }
+    .pause-mobile .pause-close-mobile {
+        top: calc(50% + var(--menu-height) * .29) !important;
+        height: 44px;
+        padding: 0;
+        line-height: 44px;
+    }
+}
+
+/* Bad ending: screen-space cutscene, independent of the mobile world camera. */
+@media (any-pointer: coarse) {
+    .bad-ending {
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100dvh !important;
+    }
+    .bad-ending .startup-room-viewport {
+        inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) !important;
+        width: auto !important;
+        height: auto !important;
+        transform: none !important;
+    }
+    .bad-ending .bad-ending-error {
+        font-size: min(10vw, 12dvh, 72px);
+        text-align: center;
+    }
+    .bad-ending .bad-ending-line {
+        font-size: min(6vw, 8dvh, 38px);
+        text-align: center;
+        transform: translate(-50%, -50%);
+    }
+    .bad-ending .bad-ending-line:nth-child(2) { top: 50% !important; }
+    .bad-ending .bad-ending-line:nth-child(3) { top: 40% !important; }
+    .bad-ending .startup-room-button.bad-ending-yes {
+        left: 50% !important;
+        top: 60% !important;
+        width: 110px !important;
+        height: 65.56px !important;
+        transform: translate(-50%, -50%);
+    }
+    .bad-ending .startup-room-arrow { font-size: 28px; }
+}
+@media (any-pointer: coarse) and (orientation: landscape) {
+    .bad-ending .bad-ending-error { font-size: min(10vw, 17dvh, 72px); }
+    .bad-ending .bad-ending-line { font-size: min(6vw, 10dvh, 38px); }
+    .bad-ending .startup-room-button.bad-ending-yes {
+        width: 90px !important;
+        height: 53.64px !important;
+    }
+}

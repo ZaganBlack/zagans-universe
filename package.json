@@ -1,0 +1,22 @@
+{
+  "name": "zagans-universe",
+  "private": true,
+  "version": "0.5.10",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && node scripts/generate-routes.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@vitejs/devtools": "^0.8.3",
+    "@vitejs/devtools-rolldown": "^0.8.3",
+    "@vitejs/devtools-vite": "^0.8.3",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@emailjs/browser": "^5.0.3",
+    "pixi.js": "^8.23.0"
+  }
+}
