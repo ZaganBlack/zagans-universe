@@ -23,7 +23,7 @@ export class CameraManager {
         const room = this.game.rooms.currentRoom;
         const display = this.game.display;
         const { width: worldW, height: worldH } = GameConfig.display;
-        if (!config.enabled || !this.touch.matches || !(room instanceof ExplorableRoom) || !config.rooms.includes(room.name)) {
+        if (!config.enabled || !this.touch.matches || !(room instanceof ExplorableRoom) || (!config.rooms.includes(room.name) && room.name !== 'notFoundPage')) {
             display.setCameraViewport(false);
             if (room) { room.container.scale.set(1); room.container.position.set(0); }
             this.room = null;
@@ -32,7 +32,11 @@ export class CameraManager {
         display.setCameraViewport(true);
         const { width, height } = display.app.screen;
         const zoom = Math.max(width / worldW, height / worldH) *
-            (height > width ? config.portraitZoom : config.landscapeZoom);
+            (room.name === 'notFoundPage' && height > width
+                ? 1.25
+                : height > width
+                    ? config.portraitZoom
+                    : config.landscapeZoom);
         const target = room.cameraTarget;
         const halfW = width / (2 * zoom), halfH = height / (2 * zoom);
         const fresh = this.room !== room;
@@ -49,7 +53,14 @@ export class CameraManager {
         const dx = target.x - this.lastX, dy = target.y - this.lastY;
         const blockedX = moving && Math.abs(input.x) > 0.05 && dx * Math.sign(input.x) <= 0.01;
         const blockedY = moving && Math.abs(input.y) > 0.05 && dy * Math.sign(input.y) <= 0.01;
-        if (!fresh && dt > 0 && (blockedX || blockedY)) {
+        const followOnly404 = room.name === 'notFoundPage';
+
+        if (followOnly404) {
+            // Never allow inspection panning in the void.
+            this.inspecting = false;
+            this.goalX = target.x;
+            this.goalY = target.y;
+        } else if (!fresh && dt > 0 && (blockedX || blockedY)) {
             if (!this.inspecting) {
                 this.goalX = this.x;
                 this.goalY = this.y;
@@ -75,6 +86,12 @@ export class CameraManager {
         const t = 1 - Math.exp(-config.followSpeed * dt);
         this.x = clamp(this.x + (this.goalX - this.x) * t, halfW, worldW - halfW);
         this.y = clamp(this.y + (this.goalY - this.y) * t, halfH, worldH - halfH);
+        // The void has no physical camera boundaries.
+        if (followOnly404) {
+            this.x = target.x;
+            this.y = target.y;
+        }
+
         this.room = room;
         room.container.scale.set(zoom);
         room.container.position.set(Math.round(width / 2 - this.x * zoom), Math.round(height / 2 - this.y * zoom));

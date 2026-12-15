@@ -15,6 +15,41 @@ export class NotFoundRoom extends ExplorableRoom {
     private door!: Container;
     private doorCore!: Graphics;
     private doorParticles?: ParticleEmitter;
+
+    private get isMobile(): boolean {
+        return navigator.maxTouchPoints > 0 &&
+            window.matchMedia('(pointer: coarse)').matches;
+    }
+
+    private mobileLayoutKey = '';
+
+    private updateMobileLayout(): void {
+        const mobile = this.isMobile;
+        const portrait = window.innerHeight > window.innerWidth;
+        const key = `${mobile}:${portrait}`;
+
+        if (key === this.mobileLayoutKey) return;
+        this.mobileLayoutKey = key;
+
+        this.heading.style.fontSize = mobile
+            ? (portrait ? 120 : 100) : 72;
+
+        this.caption.style.fontSize = mobile
+            ? (portrait ? 64 : 48) : 28;
+
+        this.dialogue.style.fontSize = mobile
+            ? (portrait ? 64 : 48) : 32;
+
+        this.caption.style.wordWrap = mobile;
+        this.caption.style.wordWrapWidth = 1500;
+
+        this.dialogue.style.wordWrapWidth = mobile
+            ? 1500 : 1100;
+
+        this.heading.position.set(960, mobile ? 240 : 300);
+        this.caption.position.set(960, mobile ? 370 : 385);
+        this.dialogue.position.set(960, mobile ? 210 : 260);
+    }
     private started = false;
     private returning = false;
 
@@ -57,10 +92,10 @@ export class NotFoundRoom extends ExplorableRoom {
         this.layers.environment.addChild(this.reflection);
         this.door = new Container();
         const halo = new Graphics().rect(900, 390, 120, 150).fill(0xffffff);
-        halo.filters = [new BlurFilter({ strength: 48, quality: 4 })];
+        halo.filters = [new BlurFilter({ strength: 48, quality: this.isMobile ? 2 : 4 })];
         halo.alpha = 0.65;
         const bloom = new Graphics().rect(900, 390, 120, 150).fill(0xffffff);
-        bloom.filters = [new BlurFilter({ strength: 14, quality: 4 })];
+        bloom.filters = [new BlurFilter({ strength: 14, quality: this.isMobile ? 2 : 4 })];
         const reflection = new Graphics();
         for (let i = 0; i < 48; i++) {
             const t = i / 48;
@@ -97,9 +132,69 @@ export class NotFoundRoom extends ExplorableRoom {
         this.dialogue.position.set(960, 260);
         this.dialogue.alpha = 0;
         this.layers.ui.addChild(this.heading, this.caption, this.dialogue);
+        this.updateMobileLayout();
         this.syncReflection();
     }
     public onActivated(): void { this.game.audioHUD.setVisible(false); }
+    private portraitCameraLayout = false;
+
+    public onCameraUpdated(): void {
+        const mobile = window.matchMedia('(any-pointer: coarse)').matches;
+        const screen = this.game.display.app.screen;
+        const zoom = this.container.scale.x;
+
+        if (!mobile || zoom <= 0) {
+            if (this.portraitCameraLayout) {
+                this.portraitCameraLayout = false;
+                this.layers.ui.scale.set(1);
+                this.layers.ui.position.set(0);
+                this.mobileLayoutKey = '';
+                this.heading.style.letterSpacing = 12;
+                this.updateMobileLayout();
+            }
+            return;
+        }
+
+        this.portraitCameraLayout = true;
+
+        // Cancel the camera transform for dialogue and headings.
+        this.layers.ui.scale.set(1 / zoom);
+        this.layers.ui.position.set(
+            -this.container.x / zoom,
+            -this.container.y / zoom
+        );
+
+        const canvas = this.game.display.app.canvas;
+        const cssWidth = canvas.getBoundingClientRect().width;
+        const density = screen.width / Math.max(1, cssWidth);
+
+        const portrait = screen.height > screen.width;
+
+        this.heading.style.fontSize = 34 * density;
+        this.heading.style.letterSpacing = 4 * density;
+        this.caption.style.fontSize = 16 * density;
+        this.dialogue.style.fontSize = 19 * density;
+
+        this.caption.style.wordWrap = true;
+        this.caption.style.wordWrapWidth = screen.width * 0.85;
+        this.dialogue.style.wordWrapWidth = screen.width * 0.85;
+
+        this.heading.position.set(
+            screen.width / 2,
+            screen.height * 0.22
+        );
+
+        this.caption.position.set(
+            screen.width / 2,
+            screen.height * 0.32
+        );
+
+        this.dialogue.position.set(
+            screen.width / 2,
+            screen.height * (portrait ? 0.23 : 0.20)
+        );
+    }
+
     private syncReflection(): void {
         const sprite = this.player.sprite;
         this.reflection.texture = sprite.texture;
@@ -126,6 +221,7 @@ export class NotFoundRoom extends ExplorableRoom {
 
     }
     public update(dt: number): void {
+        this.updateMobileLayout();
         const { x, y } = this.player.sprite;
         super.update(dt);
         const sprite = this.player.sprite;
@@ -199,6 +295,12 @@ export class NotFoundRoom extends ExplorableRoom {
             this.doorY = sprite.y +
                 this.lastDirectionY * this.doorSpawnDistance;
 
+            // Keep the complete doorway inside the mobile play area.
+            if (this.isMobile) {
+                this.doorX = Math.max(180, Math.min(1740, this.doorX));
+                this.doorY = Math.max(260, Math.min(900, this.doorY));
+            }
+
             this.door.position.set(
                 this.doorX - 960,
                 this.doorY - 540
@@ -213,7 +315,7 @@ export class NotFoundRoom extends ExplorableRoom {
                 y: this.doorY - 75,
                 width: 180,
                 height: 190,
-                interval: [0.06, 0.14],
+                interval: this.isMobile ? [0.14, 0.24] : [0.06, 0.14],
                 lifetime: [2, 5],
                 speed: [8, 24],
                 direction: [25, 155],
